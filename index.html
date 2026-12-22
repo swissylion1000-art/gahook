@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gahook</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #14121f;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+      text-align: center;
+      padding: 24px;
+    }
+
+    h1 {
+      font-size: clamp(3rem, 12vw, 7rem);
+      color: #ffd23f;
+      text-shadow: 5px 5px 0 #e5383b;
+    }
+
+    p { margin: 8px 0 20px; opacity: 0.8; }
+
+    button {
+      font: inherit;
+      font-weight: bold;
+      color: #fff;
+      background: #e5383b;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 20px;
+      margin: 4px;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(1.15); }
+
+    #gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    #gallery img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    #gallery img:hover { transform: scale(1.05) rotate(2deg); }
+
+    dialog {
+      margin: auto;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      text-align: center;
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.85); }
+
+    #big { max-width: 90vw; max-height: 85vh; border-radius: 12px; }
+
+    #banText { font-size: clamp(3rem, 15vw, 9rem); color: #e5383b; }
+  </style>
+</head>
+<body>
+  <h1>GAHOOK</h1>
+  <p>An unofficial CaseOh picture archive</p>
+
+  <button id="random">Random CaseOh</button>
+  <button id="ban">Do not press</button>
+
+  <div id="gallery"></div>
+
+  <dialog id="viewer">
+    <img id="big" alt="CaseOh, enlarged">
+  </dialog>
+
+  <dialog id="banned">
+    <div id="banText">BANNED</div>
+  </dialog>
+
+  <script>
+    const gallery = document.getElementById("gallery");
+    const viewer = document.getElementById("viewer");
+    const big = document.getElementById("big");
+    const banned = document.getElementById("banned");
+    const pictures = [];
+
+    function show(src) {
+      big.src = src;
+      viewer.showModal();
+    }
+
+    // A browser can't list a folder, so load numbered files until one is missing
+    function load(n) {
+      const img = new Image();
+      img.alt = "CaseOh picture " + n;
+      img.onload = () => {
+        img.onclick = () => show(img.src);
+        gallery.appendChild(img);
+        pictures.push(img.src);
+        load(n + 1);
+      };
+      img.onerror = () => {
+        if (n === 1) gallery.textContent = "No pictures yet. Add images/1.jpg";
+      };
+      img.src = `images/${n}.jpg`;
+    }
+
+    document.getElementById("random").onclick = () => {
+      if (pictures.length === 0) return;
+      show(pictures[Math.floor(Math.random() * pictures.length)]);
+    };
+
+    document.getElementById("ban").onclick = () => banned.showModal();
+
+    viewer.onclick = () => viewer.close();
+    banned.onclick = () => banned.close();
+
+    load(1);
+  </script>
+</body>
+</html>
